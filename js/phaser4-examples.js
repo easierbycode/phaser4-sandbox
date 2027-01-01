@@ -370,7 +370,8 @@ class Phaser4Examples {
             'plugins': 'phaser-folder.png',
             'particle emitter': 'tv.png',
             'lights': 'swirl.png',
-            'database': 'piano.png'
+            'database': 'piano.png',
+            'temporal': 'reel.png'
         };
 
         // Check for thematic match first
@@ -492,6 +493,8 @@ class Phaser4Examples {
                     <a href="/3.55/index.html">3.55</a>
                     <span>|</span>
                     <a href="/3.24/index.html">3.24</a>
+                    <span>|</span>
+                    <a href="phaser4-view.html?src=src%2Ftemporal%2Ftemporal-demo.js&return=index.html%3Fpath%3Dtemporal">Temporal API</a>
                 </div>
             `;
         }
