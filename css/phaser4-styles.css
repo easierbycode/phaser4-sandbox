@@ -272,6 +272,35 @@ html, body {
     color: #e2e8f0;
 }
 
+.temporal-demo-link {
+    color: #ffcc33;
+    text-decoration: none;
+    font-size: 12px;
+    border: 2px solid #ffcc33;
+    padding: 8px 10px;
+    white-space: nowrap;
+}
+
+.temporal-demo-link:hover {
+    background: #ffcc33;
+    color: #1a202c;
+}
+
+.temporal-demo-banner {
+    display: block;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 2px solid #ffcc33;
+    color: #ffcc33;
+    text-decoration: none;
+    background: #1a202c;
+    font-size: 13px;
+}
+
+.temporal-demo-banner:hover {
+    background: #2d3748;
+}
+
 .breadcrumb-item {
     color: #81c784;
     text-decoration: none;
@@ -726,6 +755,10 @@ html, body {
     .search-container {
         width: 100%;
         max-width: none;
+    }
+
+    .temporal-demo-link {
+        order: 3;
     }
 
     .examples-grid {

@@ -79,6 +79,7 @@ jobs:
             cp index.html www/
             cp phaser4-view.html www/
             cp examples.json www/
+            cp -r temporal www/
 
             echo "Web content copied to www directory"
           fi

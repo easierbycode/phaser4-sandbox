@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Temporal API · Phaser 4 Sandbox</title>
+    <link rel="shortcut icon" href="../images/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #12081c;
+            --bg-2: #1c1030;
+            --panel: #24143a;
+            --ink: #f6e7c1;
+            --muted: #c4b08a;
+            --gold: #ffcc33;
+            --pink: #ff5d8f;
+            --mint: #3dffc5;
+            --cyan: #6ee7ff;
+            --orange: #ff8a3d;
+            --line: #f6e7c1;
+            --shadow: #07030d;
+            --ok: #7dff7a;
+            --warn: #ffb347;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            min-height: 100%;
+            background:
+                radial-gradient(circle at 20% 0%, #3a1d5c 0%, transparent 42%),
+                radial-gradient(circle at 90% 10%, #1a3d4a 0%, transparent 36%),
+                var(--bg);
+            color: var(--ink);
+            font-family: "Share Tech Mono", ui-monospace, monospace;
+            line-height: 1.45;
+        }
+
+        body {
+            background-image:
+                linear-gradient(rgba(255, 204, 51, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 204, 51, 0.04) 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+
+        a { color: var(--cyan); }
+
+        .wrap {
+            width: min(980px, calc(100% - 1.25rem));
+            margin: 0 auto;
+            padding: 1rem 0 3rem;
+        }
+
+        header.hero {
+            border: 4px solid var(--gold);
+            background: var(--panel);
+            box-shadow: 6px 6px 0 var(--shadow);
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .kicker {
+            font-family: "Press Start 2P", cursive;
+            font-size: 0.55rem;
+            color: var(--pink);
+            letter-spacing: 0.08em;
+            margin-bottom: 0.7rem;
+        }
+
+        h1 {
+            font-family: "Press Start 2P", cursive;
+            font-size: clamp(0.95rem, 3.4vw, 1.35rem);
+            line-height: 1.45;
+            color: var(--gold);
+            text-shadow: 3px 3px 0 #7a3b00;
+        }
+
+        .lede {
+            margin-top: 0.75rem;
+            color: var(--muted);
+            font-size: 1.05rem;
+        }
+
+        .top-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 0.9rem;
+        }
+
+        .badge, .chip, button, .btn {
+            font-family: "Press Start 2P", cursive;
+            font-size: 0.52rem;
+            letter-spacing: 0.04em;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            border: 3px solid var(--mint);
+            color: var(--mint);
+            padding: 0.45rem 0.55rem;
+            background: #10261f;
+        }
+
+        .badge.polyfill {
+            border-color: var(--warn);
+            color: var(--warn);
+            background: #2a1c0c;
+        }
+
+        .chip {
+            display: inline-block;
+            border: 3px solid var(--cyan);
+            color: var(--cyan);
+            padding: 0.45rem 0.55rem;
+            text-decoration: none;
+            background: #10202a;
+        }
+
+        section.panel {
+            border: 4px solid var(--line);
+            background: rgba(36, 20, 58, 0.94);
+            box-shadow: 6px 6px 0 var(--shadow);
+            padding: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-family: "Press Start 2P", cursive;
+            font-size: 0.72rem;
+            color: var(--gold);
+            margin-bottom: 0.7rem;
+            line-height: 1.5;
+        }
+
+        h3 {
+            font-family: "Press Start 2P", cursive;
+            font-size: 0.55rem;
+            color: var(--pink);
+            margin: 0.8rem 0 0.45rem;
+        }
+
+        p, li, td, th, label, .note { font-size: 1.02rem; }
+        .note { color: var(--muted); margin-top: 0.55rem; }
+
+        .grid-2, .clocks, .device-grid {
+            display: grid;
+            gap: 0.7rem;
+        }
+
+        .clocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .device-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+        .clock, .stat, .device-cell {
+            border: 3px solid #5a3d7a;
+            background: #1a0f2b;
+            padding: 0.65rem;
+        }
+
+        .clock .city, .stat .label, .device-cell .label {
+            font-family: "Press Start 2P", cursive;
+            font-size: 0.48rem;
+            color: var(--cyan);
+            margin-bottom: 0.4rem;
+        }
+
+        .clock .time {
+            font-size: 1.35rem;
+            color: var(--gold);
+        }
+
+        .clock .meta, .stat .value { color: var(--ink); word-break: break-word; }
+
+        .instant-line {
+            margin-top: 0.7rem;
+            padding: 0.55rem;
+            border: 3px dashed var(--mint);
+            color: var(--mint);
+            word-break: break-all;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.6rem;
+            font-size: 0.92rem;
+        }
+
+        th, td {
+            border: 2px solid #5a3d7a;
+            padding: 0.4rem 0.45rem;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            font-family: "Press Start 2P", cursive;
+            font-size: 0.42rem;
+            color: var(--gold);
+            background: #1a0f2b;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: end;
+            margin: 0.6rem 0;
+        }
+
+        label { display: grid; gap: 0.25rem; color: var(--muted); }
+
+        input[type="date"], input[type="number"] {
+            font: inherit;
+            font-size: 1rem;
+            color: var(--ink);
+            background: #12081c;
+            border: 3px solid var(--gold);
+            padding: 0.4rem 0.5rem;
+            min-height: 44px;
+        }
+
+        button, .btn {
+            min-height: 44px;
+            padding: 0.55rem 0.7rem;
+            border: 3px solid var(--gold);
+            background: #3a2208;
+            color: var(--gold);
+            cursor: pointer;
+        }
+
+        button:active, .btn:active { transform: translate(2px, 2px); }
+
+        pre {
+            overflow-x: auto;
+            background: #0c0714;
+            border: 3px solid #5a3d7a;
+            padding: 0.65rem;
+            color: #d7ffe9;
+            font-size: 0.86rem;
+            margin: 0.4rem 0 0.7rem;
+        }
+
+        .game-shell {
+            position: relative;
+            border: 4px solid var(--orange);
+            background: #081018;
+        }
+
+        canvas#runner {
+            display: block;
+            width: 100%;
+            height: auto;
+            image-rendering: pixelated;
+            touch-action: manipulation;
+            background: #081018;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 0.7rem;
+            background: rgba(8, 4, 16, 0.82);
+        }
+
+        .overlay.show { display: flex; }
+
+        .overlay-card {
+            width: min(520px, 100%);
+            max-height: min(92vh, 420px);
+            overflow: auto;
+            border: 4px solid var(--gold);
+            background: #1c1030;
+            padding: 0.8rem;
+            box-shadow: 5px 5px 0 var(--shadow);
+        }
+
+        .overlay-card h3 { margin-top: 0; color: var(--gold); }
+
+        .overlay-card dl {
+            display: grid;
+            grid-template-columns: 8.5rem 1fr;
+            gap: 0.3rem 0.5rem;
+            margin: 0.6rem 0;
+        }
+
+        .overlay-card dt {
+            font-family: "Press Start 2P", cursive;
+            font-size: 0.42rem;
+            color: var(--cyan);
+            padding-top: 0.25rem;
+        }
+
+        .overlay-card dd { word-break: break-word; overflow-wrap: anywhere; }
+
+        .new-best {
+            color: var(--ok);
+            font-family: "Press Start 2P", cursive;
+            font-size: 0.55rem;
+        }
+
+        .hud {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.5rem;
+            margin-top: 0.6rem;
+        }
+
+        .status-error {
+            border: 3px solid var(--pink);
+            color: var(--pink);
+            padding: 0.6rem;
+            margin-bottom: 1rem;
+        }
+
+        footer {
+            color: var(--muted);
+            font-size: 0.95rem;
+            padding-top: 0.4rem;
+        }
+
+        @media (max-width: 720px) {
+            .clocks, .grid-2, .device-grid, .hud { grid-template-columns: 1fr; }
+            .overlay-card dl { grid-template-columns: 1fr; }
+            h1 { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header class="hero">
+            <div class="kicker">EASIERBYCODE · PHASER 4 SANDBOX</div>
+            <h1>TEMPORAL API<br>PIXEL LAB</h1>
+            <p class="lede">
+                Live panels for Instant, ZonedDateTime, PlainDate, and Duration.
+                Vanilla ES modules, no build step. Phoenix is home base.
+            </p>
+            <div class="top-links">
+                <span id="temporal-badge" class="badge">checking Temporal…</span>
+                <a class="chip" href="../index.html?path=temporal">← sandbox menu</a>
+                <a class="chip" href="../phaser4-view.html?src=src%2Ftemporal%2Ftemporal-demo.js&return=index.html%3Fpath%3Dtemporal">open in viewer</a>
+            </div>
+        </header>
+
+        <div id="boot-error" class="status-error" hidden></div>
+
+        <section class="panel" id="device-check">
+            <h2>0 · DEVICE CHECK</h2>
+            <p class="note">Detects native Temporal vs the polyfill, then reads the browser, engine, and OS.</p>
+            <div class="device-grid" style="margin-top:0.7rem">
+                <div class="device-cell"><div class="label">VERDICT</div><div id="device-verdict">…</div></div>
+                <div class="device-cell"><div class="label">BROWSER</div><div id="device-browser">…</div></div>
+                <div class="device-cell"><div class="label">ENGINE</div><div id="device-engine">…</div></div>
+                <div class="device-cell"><div class="label">OS</div><div id="device-os">…</div></div>
+            </div>
+            <p class="note" id="device-source"></p>
+            <div class="controls">
+                <button type="button" id="copy-report">Copy one-line report</button>
+                <span id="copy-status" class="note"></span>
+            </div>
+            <h3>REFERENCE DEVICES</h3>
+            <table>
+                <thead>
+                    <tr><th>DEVICE</th><th>BROWSER</th><th>TEMPORAL</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Pixel 9 / Samsung A19</td><td>current Chrome or Brave (144+)</td><td>native</td></tr>
+                    <tr><td>Galaxy S8 Active</td><td>Android 9, capped at Chrome 138 / Brave ~1.80</td><td>polyfill</td></tr>
+                    <tr><td>iPhone XR</td><td>iOS 18 Safari 18; every iOS browser uses WebKit</td><td>polyfill</td></tr>
+                    <tr><td>Desktop</td><td>Chrome/Edge 144+, Firefox 139+, Safari 27.3+</td><td>native</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="panel" id="clocks-panel">
+            <h2>1 · WORLD CLOCKS</h2>
+            <p class="note">
+                One Instant, four wall clocks. <code>Temporal.Now.zonedDateTimeISO('America/Phoenix')</code>
+                plus Tokyo, London, and New York, ticking every second. Each clock is the same Instant via <code>withTimeZone</code>.
+            </p>
+            <div class="clocks" id="clocks"></div>
+            <div class="instant-line" id="shared-instant">Instant: …</div>
+        </section>
+
+        <section class="panel" id="countdown-panel">
+            <h2>2 · COUNTDOWN + DST</h2>
+            <p class="note">
+                Duration from now until the next New Year's Eve midnight in America/Phoenix,
+                using <code>ZonedDateTime.until</code> with <code>largestUnit: 'day'</code>.
+            </p>
+            <div class="grid-2">
+                <div class="stat"><div class="label">TARGET</div><div class="value" id="nye-target">…</div></div>
+                <div class="stat"><div class="label">UNTIL NYE MIDNIGHT</div><div class="value" id="nye-countdown">…</div></div>
+            </div>
+            <h3>PHOENIX HAS NO DST · NEW YORK DOES</h3>
+            <p class="note">
+                Adding 1 day keeps the wall clock. Adding 24 hours follows elapsed time.
+                On 2027-03-14 America/New_York springs forward, so those two adds diverge.
+            </p>
+            <div class="grid-2" id="dst-grid"></div>
+        </section>
+
+        <section class="panel" id="plaindate-panel">
+            <h2>3 · PLAINDATE PLAYGROUND</h2>
+            <p class="note">Months are 1-based: January is 1, never 0. <code>dayOfWeek</code> is 1 = Monday … 7 = Sunday.</p>
+            <div class="controls">
+                <label>Date
+                    <input type="date" id="plain-date" value="2027-01-31">
+                </label>
+                <label>Compare with
+                    <input type="date" id="plain-compare" value="2027-02-28">
+                </label>
+                <label>Months to add
+                    <input type="number" id="plain-months" value="1" step="1">
+                </label>
+                <button type="button" id="plain-add">Add months</button>
+                <button type="button" id="plain-sub">Subtract months</button>
+            </div>
+            <div class="grid-2">
+                <div class="stat"><div class="label">FIELDS</div><div class="value" id="plain-fields">…</div></div>
+                <div class="stat"><div class="label">MONTH MATH + COMPARE</div><div class="value" id="plain-math">…</div></div>
+            </div>
+        </section>
+
+        <section class="panel" id="runner-panel">
+            <h2>4 · COIN-OP MONKEY RUN</h2>
+            <p class="note">
+                Original mini endless-runner: a pixel monkey hops arcade coin-op crates.
+                Space or tap to jump. Temporal stores the run; <code>performance.now()</code> and
+                <code>requestAnimationFrame</code> drive the frames.
+            </p>
+            <div class="game-shell">
+                <canvas id="runner" width="640" height="240" aria-label="Pixel monkey endless runner"></canvas>
+                <div class="overlay show" id="runner-overlay">
+                    <div class="overlay-card" id="overlay-card">
+                        <h3 id="overlay-title">READY</h3>
+                        <div id="overlay-body">Tap or press Space to start.</div>
+                        <div class="controls">
+                            <button type="button" id="play-again">Play</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hud">
+                <div class="stat"><div class="label">THIS RUN</div><div class="value" id="hud-run">0:00.000</div></div>
+                <div class="stat"><div class="label">BEST</div><div class="value" id="hud-best">none yet</div></div>
+                <div class="stat"><div class="label">LAST PLAYED</div><div class="value" id="hud-last">never</div></div>
+                <div class="stat"><div class="label">SCORE</div><div class="value" id="hud-score">0</div></div>
+            </div>
+        </section>
+
+        <section class="panel" id="cheatsheet-panel">
+            <h2>5 · CHEAT SHEET</h2>
+
+            <h3>INSTANT</h3>
+            <pre>const instant = Temporal.Now.instant();
+instant.toString();                 // 2027-01-01T18:32:00.000Z
+instant.epochMilliseconds;</pre>
+
+            <h3>ZONEDDATETIME</h3>
+            <pre>const phoenix = Temporal.Now.zonedDateTimeISO('America/Phoenix');
+const tokyo = phoenix.withTimeZone('Asia/Tokyo'); // same Instant
+phoenix.toInstant().toString();</pre>
+
+            <h3>PLAINDATE / PLAINTIME / PLAINDATETIME</h3>
+            <pre>const date = Temporal.PlainDate.from('2027-01-31'); // months are 1-based
+date.dayOfWeek; date.daysInMonth; date.inLeapYear;
+date.add({ months: 1 });            // 2027-02-28, month-end clamp
+Temporal.PlainDate.compare(date, Temporal.PlainDate.from('2027-02-28'));
+
+const time = Temporal.PlainTime.from('18:30');
+const dt = date.toPlainDateTime(time);</pre>
+
+            <h3>PLAINYEARMONTH / PLAINMONTHDAY</h3>
+            <pre>Temporal.PlainYearMonth.from('2027-01');
+Temporal.PlainMonthDay.from('01-31'); // leap day safe as 02-29</pre>
+
+            <h3>DURATION</h3>
+            <pre>const d = phoenix.until(target, { largestUnit: 'day' });
+d.toString();                       // ISO 8601, e.g. P363DT5H
+Temporal.Duration.from({ hours: 1, minutes: 2 }).total({ unit: 'second' });</pre>
+
+            <h3>NOW</h3>
+            <pre>Temporal.Now.instant();
+Temporal.Now.zonedDateTimeISO();    // system time zone
+Temporal.Now.plainDateISO('America/Phoenix');
+Temporal.Now.timeZoneId();</pre>
+        </section>
+
+        <footer>
+            Temporal is for calendar and clock semantics. Frame timing stays on
+            <code>performance.now()</code> / <code>requestAnimationFrame</code>.
+        </footer>
+    </div>
+    <script type="module" src="./temporal.js"></script>
+</body>
+</html>

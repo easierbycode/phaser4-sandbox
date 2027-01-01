@@ -71,6 +71,18 @@
       "birthtimeMs": 1775923200000
     },
     {
+      "path": "src/temporal",
+      "name": "temporal",
+      "children": [
+        {
+          "path": "src/temporal/temporal-demo.js",
+          "name": "temporal demo",
+          "birthtimeMs": 1798800000000
+        }
+      ],
+      "birthtimeMs": 1798800000000
+    },
+    {
       "path": "src/game objects",
       "name": "game objects",
       "children": [
