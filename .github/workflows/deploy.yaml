@@ -31,11 +31,16 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # cordova-android 12.0.1 defaults to API 33 / build-tools 33.0.2.
+          # config.xml raises compileSdk and targetSdk to 34, so install both platforms.
+          # The legacy "tools" package was removed from the SDK repository.
+          packages: 'platform-tools platforms;android-33 platforms;android-34 build-tools;33.0.2'
 
       - name: Install Android build-tools 33.0.2
         run: |
           echo "Installing Android build-tools 33.0.2..."
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;33.0.2"
+          sdkmanager --sdk_root="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" "build-tools;33.0.2" "platforms;android-33" "platforms;android-34" "platform-tools"
           echo "Build-tools installed successfully"
 
       - name: Install Gradle 7.6
